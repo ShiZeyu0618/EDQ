@@ -1,0 +1,2649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考试详情</title>
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --primary-light: #3b82f6;
+            --secondary-color: #f1f5f9;
+            --border-color: #cbd5e1;
+            --text-color: #1e293b;
+            --text-light: #64748b;
+            --highlight-color: #dbeafe;
+            --success-color: #059669;
+            --danger-color: #dc2626;
+            --warning-color: #d97706;
+            --accent-color: #1e40af;
+            --shadow-sm: 0 1px 2px 0 rgb(30 64 175 / 0.1);
+            --shadow-md: 0 2px 4px -1px rgb(30 64 175 / 0.1), 0 1px 2px -2px rgb(30 64 175 / 0.1);
+            --shadow-lg: 0 4px 6px -3px rgb(30 64 175 / 0.1), 0 2px 4px -4px rgb(30 64 175 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 8px;
+            color: var(--text-color);
+            line-height: 1.4;
+            font-size: 14px;
+            background: #ffffff;
+            min-height: 100vh;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 15px 10px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-item {
+            text-align: center;
+            padding: 8px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .header-item strong {
+            display: block;
+            font-size: 11px;
+            opacity: 0.9;
+            margin-bottom: 3px;
+        }
+
+        .header-item span {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            background: white;
+            border-radius: 8px;
+            padding: 4px;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            padding: 8px 12px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            margin-right: 4px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-light);
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+            min-width: 70px;
+            text-align: center;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .tab:hover {
+            background: var(--highlight-color);
+            color: var(--primary-color);
+        }
+
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            box-shadow: var(--shadow-md);
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 8px;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: var(--primary-color);
+            border-radius: 1px;
+        }
+
+        h3 {
+            margin: 15px 0 10px;
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .score-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .score-item {
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-color);
+        }
+
+        .score-item.potential::before {
+            background: var(--success-color);
+        }
+
+        .score-item h4 {
+            margin: 0 0 8px 0;
+            color: var(--primary-color);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .score-item p {
+            margin: 4px 0;
+            font-size: 12px;
+            color: var(--text-color);
+        }
+
+        .score-item .highlight {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .improvement {
+            color: var(--success-color);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .improvement::before {
+            content: '↑';
+            font-size: 12px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 10px 0;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            font-size: 13px;
+            table-layout: fixed;
+        }
+
+        .score-table {
+            overflow-x: auto;
+            border-radius: 6px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+        
+        .toggle-name-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            cursor: pointer;
+            z-index: 10;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+        
+        .toggle-name-btn input[type="checkbox"] {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .score-table table {
+            margin: 0;
+            box-shadow: none;
+        }
+
+        th, td {
+            padding: 6px 4px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        tr:nth-child(even) {
+            background: var(--secondary-color);
+        }
+
+        tr:hover {
+            background: var(--highlight-color);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 成绩分布图表样式 */
+        .distribution-chart {
+            margin: 15px 0;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 10px;
+            background: var(--secondary-color);
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .chart-row {
+            display: flex;
+            align-items: center;
+            height: 24px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chart-label {
+            font-size: 11px;
+            color: var(--text-color);
+            font-weight: 600;
+            text-align: center;
+            padding-right: 6px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .chart-label[title] {
+            cursor: help;
+            position: relative;
+        }
+
+        .chart-label[title]:hover::after {
+            content: attr(title);
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 4px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            white-space: nowrap;
+            z-index: 1000;
+            margin-left: 6px;
+            pointer-events: none;
+            max-width: 120px;
+            word-wrap: break-word;
+        }
+
+        .chart-bar-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 24px;
+            min-width: 0;
+        }
+
+        .history-chart-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            position: relative;
+            min-height: 24px;
+            min-width: 0;
+            background: var(--secondary-color);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .history-bar-center {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+            z-index: 1;
+        }
+
+        .history-bar-positive {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            background: var(--success-color);
+            border-radius: 0 2px 2px 0;
+            transition: all 0.3s ease;
+        }
+
+        .history-bar-negative {
+            position: absolute;
+            right: 50%;
+            top: 0;
+            bottom: 0;
+            background: var(--danger-color);
+            border-radius: 2px 0 0 2px;
+            transition: all 0.3s ease;
+        }
+
+        .comparison-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            min-height: 24px;
+            min-width: 0;
+            background: var(--secondary-color);
+            border-radius: 2px;
+            overflow: hidden;
+            padding: 0 1px;
+        }
+
+        .bar-container-left, .bar-container-right {
+            height: 14px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 1px;
+        }
+
+        .rate-values {
+            display: flex;
+            align-items: center;
+            font-size: 10px;
+            min-width: 80px;
+            justify-content: flex-end;
+        }
+
+        .chart-bar-container .bar {
+            transition: all 0.3s ease;
+        }
+
+        .chart-bar-container .bar-value {
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .bar {
+            height: 14px;
+            background: var(--primary-color);
+            border-radius: 2px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .bar.highlight {
+            background: var(--success-color);
+        }
+
+        .bar-value {
+            margin-left: 6px;
+            font-size: 10px;
+            color: var(--text-color);
+            font-weight: 600;
+            min-width: 35px;
+        }
+
+        .chart-description {
+            margin-top: 10px;
+            font-size: 11px;
+            color: var(--text-light);
+            line-height: 1.4;
+            padding: 10px;
+            background: var(--secondary-color);
+            border-radius: 6px;
+        }
+
+        .chart-description p {
+            margin: 4px 0;
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+                font-size: 13px;
+            }
+
+            .header {
+                padding: 12px 8px;
+            }
+
+            .header h1 {
+                font-size: 16px;
+            }
+
+            .header-info {
+                gap: 6px;
+            }
+
+            .header-item {
+                padding: 6px 8px;
+                min-width: 70px;
+            }
+
+            .header-item strong {
+                font-size: 10px;
+            }
+
+            .header-item span {
+                font-size: 12px;
+            }
+
+            .tabs {
+                padding: 3px;
+            }
+
+            .tab {
+                padding: 6px 10px;
+                font-size: 11px;
+                min-width: 60px;
+            }
+
+            .section {
+                padding: 10px;
+            }
+
+            .score-card {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .score-item {
+                padding: 10px;
+            }
+
+            .score-item h4 {
+                font-size: 12px;
+            }
+
+            .score-item p {
+                font-size: 11px;
+            }
+
+            .score-item .highlight {
+                font-size: 14px;
+            }
+
+            table {
+                font-size: 12px;
+                min-width: 600px;
+            }
+
+            th, td {
+                padding: 4px 2px;
+            }
+
+            .score-table {
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .chart-label {
+                font-size: 10px;
+            }
+
+            .chart-status {
+                font-size: 8px !important;
+                min-width: 25px !important;
+            }
+
+            .chart-percentage {
+                font-size: 8px !important;
+                min-width: 25px !important;
+            }
+
+            .comparison-container {
+                gap: 1px;
+                padding: 0 1px;
+            }
+
+            .bar-container-left, .bar-container-right {
+                height: 12px;
+            }
+
+            .rate-values {
+                font-size: 9px;
+                min-width: 60px;
+            }
+
+            .bar {
+                height: 12px;
+            }
+
+            .bar-value {
+                font-size: 10px;
+                min-width: 35px;
+            }
+
+            .chart-description {
+                font-size: 10px;
+                padding: 8px;
+            }
+
+            .history-chart-container {
+                min-height: 20px;
+            }
+
+            .history-bar-center {
+                width: 1px;
+            }
+
+            .history-bar-positive, .history-bar-negative {
+                border-radius: 1px;
+            }
+
+            .chart-description .color-legend {
+                gap: 8px;
+            }
+
+            .chart-description .color-legend > div {
+                font-size: 9px;
+            }
+
+            .chart-description .color-legend > div > div:first-child {
+                width: 10px;
+                height: 10px;
+            }
+        }
+
+        /* 横屏优化 */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .header {
+                padding: 8px;
+                margin-bottom: 10px;
+            }
+
+            .header h1 {
+                font-size: 14px;
+                margin-bottom: 4px;
+            }
+
+            .header-info {
+                gap: 8px;
+            }
+
+            .header-item {
+                padding: 4px 6px;
+            }
+
+            .header-item strong {
+                font-size: 9px;
+            }
+
+            .header-item span {
+                font-size: 11px;
+            }
+
+            .tabs {
+                margin-bottom: 10px;
+            }
+
+            .tab {
+                padding: 4px 8px;
+                font-size: 10px;
+            }
+
+            .section {
+                padding: 8px;
+                margin-bottom: 10px;
+            }
+
+            h2 {
+                font-size: 14px;
+                margin-bottom: 6px;
+            }
+
+            h3 {
+                font-size: 12px;
+                margin: 10px 0 6px;
+            }
+
+            .back-list-btn {
+                bottom: 15px;
+                right: 15px;
+                padding: 10px 16px;
+                font-size: 12px;
+            }
+        }
+
+        /* 横屏优化 */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .back-list-btn {
+                bottom: 10px;
+                right: 10px;
+                padding: 8px 14px;
+                font-size: 11px;
+            }
+        }
+
+        /* 触摸优化 */
+        .tab, .score-item, .chart-label[title] {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* 滚动优化 */
+        .tabs, .tab-content {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* 返回列表按钮 */
+        .back-list-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .back-list-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(30, 64, 175, 0.3);
+        }
+
+        .back-list-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="examTitle">考试详情</h1>
+            <div class="header-info" id="headerInfo">
+                <!-- 考试信息将在这里动态生成 -->
+            </div>
+        </div>
+
+        <div class="tabs" id="tabs" style="display: none;">
+            <!-- Tab按钮将在这里动态生成 -->
+        </div>
+
+        <div id="tabContent">
+            <!-- Tab内容将在这里动态生成 -->
+        </div>
+
+        <div id="loadingInfo" style="text-align: center; padding: 40px 20px; color: var(--primary-color);">
+            <div class="loading"></div>
+            <p style="margin-top: 10px;">正在加载考试报告...</p>
+        </div>
+
+        <!-- 返回列表按钮 -->
+        <button class="back-list-btn" onclick="backToList()">
+            返回列表
+        </button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script>
+        // 常量定义
+        const AES_KEY = "abcdefgabcdefg12";
+        const MULTI_REPORT_URL = 'http://analysis-slb.etxue.net:8083/analysis/api/app/student/getAppStudentMultiReport';
+        const SINGLE_REPORT_URL = 'http://analysis-slb.etxue.net:8083/analysis/api/app/student/getAppStudentSingleReport';
+        
+        // 全局变量存储数据
+        let multiReportData = null;
+        let singleReportData = {};
+        let globalSubjects = [];
+        let isTransitioning = false;
+        
+        // 工具函数
+        const utils = {
+            aesEncryptEcb(plaintext, key) {
+                const keyBytes = CryptoJS.enc.Utf8.parse(key);
+                const encrypted = CryptoJS.AES.encrypt(plaintext, keyBytes, {
+                    mode: CryptoJS.mode.ECB,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+                return encrypted.toString();
+            },
+
+            md5(text) {
+                return CryptoJS.MD5(text).toString();
+            },
+
+            generateGuid() {
+                const randStr = n => Array.from({length: n}, () => 
+                    '0123456789abcdef'[Math.floor(Math.random() * 16)]
+                ).join('');
+                return `${randStr(8)}-${randStr(4)}-${randStr(4)}-${randStr(4)}-${randStr(12)}`;
+            },
+
+            // 学生姓名映射表（使用隐藏中间8位的ID）
+            studentNameMap: {
+                '410101********7070': '陈晓宁',
+                '410101********5029': '闫子洋',
+                '410101********5051': '杨鹦鹭',
+                '410101********5045': '冯雅歆',
+                '410102********0247': '刘艺琳',
+                '410102********0076': '薛森茂',
+                '410102********0076': '王诚毅',
+                '410102********0175': '周彻',
+                '410102********0043': '李若菡',
+                '410103********0291': '郑奥琛',
+                '410103********0151': '刘子恒',
+                '410103********0163': '李雨桐',
+                '410103********0199': '祁志尧',
+                '410104********0085': '马悦僮',
+                '410104********0217': '崔懿铭',
+                '410104********019X': '孙一铭',
+                '410105********0232': '王浩然',
+                '410105********0197': '杨开渊',
+                '410105********0070': '刘一朴',
+                '410105********0313': '王誉博',
+                '410105********0424': '赵若羽',
+                '410105********0302': '郭恩贝',
+                '410105********0553': '庄之厚',
+                '410105********0116': '尚子乐',
+                '410105********0317': '冯靖凯',
+                '410105********027X': '余家乐',
+                '410105********0192': '石泽宇',
+                '410108********0070': '曹奥翔',
+                '410108********0233': '刘宇航',
+                '410122********0242': '梁嘉乐',
+                '410122********018X': '王文彤',
+                '410181********019X': '程涵',
+                '410182********0174': '武保伊',
+                '410183********0155': '申锦煜',
+                '410183********0045': '张文晓',
+                '410203********008X': '王箫',
+                '410204********0019': '张令闻',
+                '410425********0241': '李奥涵',
+                '410482********055X': '徐凯博',
+                '410725********0281': '陈含颖',
+                '410726********0173': '王子轩',
+                '410823********0484': '邢予涵',
+                '410902********2329': '高海晴',
+                '410928********3706': '王邵贺赟',
+                '410928********0516': '左怀哲',
+                '411025********0142': '武岸柳',
+                '411081********9307': '乔若妍',
+                '411303********006X': '罗婧雯',
+                '411328********4529': '王锦葳',
+                '411503********9679': '李哲宇',
+                '411624********5213': '普江淮',
+                '411624********1566': '杨蓓蓓',
+                '411624********2817': '王昶镐',
+                '411626********5731': '曹一凡',
+                '411627********0036': '刘奥森',
+                '411627********334X': '朱诺涵',
+                '411627********7932': '王毅',
+                '420325********6715': '张凯琪'
+            },
+
+            getStudentName(studentId) {
+                if (!studentId) return '未知';
+                const maskedId = studentId.replace(/^(.{6}).{8}(.{4})$/, '$1********$2');
+                return this.studentNameMap[maskedId] || '未知';
+            }
+        };
+
+        // 从URL参数获取数据
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                studentId: params.get('studentId'),
+                schoolId: params.get('schoolId'),
+                meId: params.get('meId'),
+                examName: params.get('examName'),
+                examDate: params.get('examDate')
+            };
+        }
+
+        // 返回列表页面
+        function backToList() {
+            const params = getUrlParams();
+            if (params.studentId && params.schoolId) {
+                // 返回到result.html页面
+                window.location.href = `result.html?studentId=${params.studentId}&schoolId=${params.schoolId}`;
+            } else {
+                // 如果没有参数，返回到首页
+                window.location.href = 'index.html';
+            }
+        }
+
+        // 显示考试信息
+        function displayExamInfo(params) {
+            // 更新考试标题
+            const examTitle = document.getElementById('examTitle');
+            examTitle.textContent = `${decodeURIComponent(params.examName)} 考试详情`;
+            
+            // 初始化header信息，等MultiReport数据获取后再更新
+            const headerInfo = document.getElementById('headerInfo');
+            headerInfo.innerHTML = `
+                <div class="header-item">
+                    <strong>学生姓名</strong>
+                    <span>加载中...</span>
+                </div>
+                <div class="header-item">
+                    <strong>总分</strong>
+                    <span>加载中...</span>
+                </div>
+                <div class="header-item">
+                    <strong>得分率</strong>
+                    <span>加载中...</span>
+                </div>
+            `;
+        }
+
+        // 生成得分率对比图
+        function generateScoreRateComparisonChart(singleExams, studentScores) {
+            if (!singleExams || !studentScores) {
+                return '<p>数据加载中...</p>';
+            }
+            
+            // 获取年级各科平均分数据
+            const schoolSubjectScores = multiReportData.data?.singleExamSchoolScores || [];
+            
+            let chartHTML = '';
+            
+            singleExams.forEach((exam, index) => {
+                const studentScore = studentScores[index] || {};
+                const schoolScore = schoolSubjectScores[index] || {};
+                const subjectName = exam.seCourseName || '未知科目';
+                
+                // 计算个人得分率
+                const personalScore = studentScore.essScore || 0;
+                const fullScore = exam.seFullScore || 0;
+                const personalRate = fullScore > 0 ? (personalScore / fullScore) * 100 : 0;
+                
+                // 计算年级平均得分率
+                const schoolAvgScore = schoolScore.ecsAvgScore || 0;
+                const schoolRate = fullScore > 0 ? (schoolAvgScore / fullScore) * 100 : 0;
+                
+                // 计算条形图宽度（按比例分配整个容器）
+                const totalWidth = 100;
+                const personalBarWidth = totalWidth * (personalRate / (personalRate + schoolRate));
+                const schoolBarWidth = totalWidth * (schoolRate / (personalRate + schoolRate));
+                
+                // 颜色分类逻辑
+                let personalColor, personalTextColor;
+                const diff = personalRate - schoolRate;
+                
+                if (personalRate >= 95) {
+                    // 绿色 - 通关学科（得分率 ≥ 95%）
+                    personalColor = '#059669';
+                    personalTextColor = '#059669';
+                } else if (diff <= -5) {
+                    // 红色 - 薄弱学科（得分率 ≤ 年级平均-5%）
+                    personalColor = '#dc2626';
+                    personalTextColor = '#dc2626';
+                } else if (diff > -5 && diff <= 5 && personalRate !== 100) {
+                    // 黄色 - 需巩固学科（年级平均-5% < 得分率 ≤ 年级平均+5% 且 ≠ 100%）
+                    personalColor = '#d97706';
+                    personalTextColor = '#d97706';
+                } else {
+                    // 蓝色 - 一般学科（其他情况）
+                    personalColor = '#1e40af';
+                    personalTextColor = '#1e40af';
+                }
+                
+                chartHTML += `
+                    <div class="chart-row">
+                        <div class="chart-label" title="${subjectName}">${subjectName}</div>
+                        <div class="comparison-container">
+                            <div class="bar-container-left" style="width: ${personalBarWidth}%;">
+                                <div class="bar personal-bar" style="width: 100%; background: ${personalColor};" title="${subjectName} 个人得分率: ${personalRate.toFixed(1)}%"></div>
+                            </div>
+                            <div class="bar-container-right" style="width: ${schoolBarWidth}%;">
+                                <div class="bar school-bar" style="width: 100%; background: var(--success-color);" title="${subjectName} 年级平均得分率: ${schoolRate.toFixed(1)}%"></div>
+                            </div>
+                        </div>
+                        <div class="rate-values">
+                            <span style="color: ${personalTextColor}; font-weight: 600;">${personalRate.toFixed(1)}%</span>
+                            <span style="margin: 0 4px;">|</span>
+                            <span style="color: var(--success-color); font-weight: 600;">${schoolRate.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            return chartHTML;
+        }
+
+        // 生成年级分析卡片
+        function generateGradeAnalysisCards(schoolScore, studentScore) {
+            if (!schoolScore || !studentScore) {
+                return `
+                    <div class="score-item">
+                        <h4>学校信息</h4>
+                        <p>数据加载中...</p>
+                    </div>
+                    <div class="score-item">
+                        <h4>年级平均分</h4>
+                        <p>数据加载中...</p>
+                    </div>
+                `;
+            }
+            
+            const schoolName = schoolScore.schoolName || '未知学校';
+            const studentCount = schoolScore.mecsStudentCount || 0;
+            const avgScore = schoolScore.mecsAvgScore || 0;
+            const studentTotalScore = studentScore.messScore || 0;
+            
+            // 计算与年级平均分的差距
+            const scoreDiff = studentTotalScore - avgScore;
+            const diffText = scoreDiff >= 0 
+                ? `您的成绩超过平均分 ${scoreDiff.toFixed(1)} 分`
+                : `您的成绩落后平均分 ${Math.abs(scoreDiff).toFixed(1)} 分`;
+            const diffColor = scoreDiff >= 0 ? 'var(--success-color)' : 'var(--danger-color)';
+            
+            return `
+                <div class="score-item">
+                    <h4>学校信息</h4>
+                    <p><strong>${schoolName}</strong></p>
+                    <p>参考人数：${studentCount} 人</p>
+                </div>
+                <div class="score-item">
+                    <h4>年级平均分</h4>
+                    <p class="highlight">${avgScore.toFixed(1)}</p>
+                    <p style="color: ${diffColor}; font-weight: 600;">${diffText}</p>
+                </div>
+            `;
+        }
+
+        // 生成班级总分分布图
+        function generateClassScoreDistributionChart() {
+            if (!singleReportData || Object.keys(singleReportData).length === 0) {
+                return '<p>数据加载中...</p>';
+            }
+            
+            // 收集所有学生的总分数据
+            const studentTotalScores = {};
+            
+            // 遍历所有科目的SingleReport数据
+            Object.keys(singleReportData).forEach(subjectKey => {
+                const subjectData = singleReportData[subjectKey];
+                
+                if (subjectData && subjectData.data && subjectData.data.singleExamAllStudentScores) {
+                    subjectData.data.singleExamAllStudentScores.forEach(student => {
+                        const studentId = student.studentId;
+                        if (!studentTotalScores[studentId]) {
+                            studentTotalScores[studentId] = {
+                                studentId: studentId,
+                                totalScore: 0,
+                                subjectCount: 0
+                            };
+                        }
+                        studentTotalScores[studentId].totalScore += student.essScore || 0;
+                        studentTotalScores[studentId].subjectCount += 1;
+                    });
+                }
+            });
+            
+            // 转换为数组并排序
+            const sortedStudents = Object.values(studentTotalScores)
+                .filter(student => student.subjectCount > 0)
+                .sort((a, b) => b.totalScore - a.totalScore);
+            
+            if (sortedStudents.length === 0) {
+                return '<p>暂无班级分布数据</p>';
+            }
+            
+            // 计算分数段
+            const scores = sortedStudents.map(s => s.totalScore);
+            const maxScore = Math.max(...scores);
+            const minScore = Math.min(...scores);
+            const scoreRange = maxScore - minScore;
+            
+            // 划分10个分数段
+            const segmentCount = 10;
+            const segmentSize = scoreRange / segmentCount;
+            const segments = [];
+            
+            for (let i = 0; i < segmentCount; i++) {
+                const segmentStart = minScore + i * segmentSize;
+                const segmentEnd = minScore + (i + 1) * segmentSize;
+                const segmentLabel = `${segmentStart.toFixed(0)}-${segmentEnd.toFixed(0)}`;
+                
+                // 计算该分数段的学生数量
+                const studentCount = scores.filter(score => 
+                    score >= segmentStart && score <= segmentEnd
+                ).length;
+                
+                segments.push({
+                    label: segmentLabel,
+                    count: studentCount,
+                    percentage: ((studentCount / scores.length) * 100).toFixed(1)
+                });
+            }
+            
+            // 找到最大人数用于计算条形图宽度
+            const maxCount = Math.max(...segments.map(s => s.count));
+            
+            // 生成图表HTML
+            let chartHTML = '';
+            segments.forEach(segment => {
+                const barWidth = maxCount > 0 ? (segment.count / maxCount) * 100 : 0;
+                
+                chartHTML += `
+                    <div class="chart-row">
+                        <div class="chart-label" title="${segment.label}分">${segment.label}分</div>
+                        <div class="chart-bar-container">
+                            <div class="bar" style="width: ${barWidth}%; background: var(--primary-color); margin: 0 auto;" title="${segment.label}分: ${segment.count}人 (${segment.percentage}%)"></div>
+                            <div class="bar-value">${segment.count}人</div>
+                        </div>
+                        <div class="chart-percentage" style="color: var(--text-light); font-size: 10px; min-width: 35px; text-align: center;">
+                            ${segment.percentage}%
+                        </div>
+                    </div>
+                `;
+            });
+            
+            return chartHTML;
+        }
+
+        // 生成科目成绩分布图
+        function generateSubjectScoreDistributionChart(subjectData) {
+            if (!subjectData || !subjectData.data || !subjectData.data.singleExamAllStudentScores) {
+                return '<p>暂无班级分布数据</p>';
+            }
+            
+            const studentScores = subjectData.data.singleExamAllStudentScores;
+            
+            if (studentScores.length === 0) {
+                return '<p>暂无班级分布数据</p>';
+            }
+            
+            // 获取所有学生的成绩
+            const scores = studentScores.map(student => student.essScore || 0);
+            const maxScore = Math.max(...scores);
+            const minScore = Math.min(...scores);
+            const scoreRange = maxScore - minScore;
+            
+            // 划分10个分数段
+            const segmentCount = 10;
+            const segmentSize = scoreRange / segmentCount;
+            const segments = [];
+            
+            for (let i = 0; i < segmentCount; i++) {
+                const segmentStart = minScore + i * segmentSize;
+                const segmentEnd = minScore + (i + 1) * segmentSize;
+                const segmentLabel = `${segmentStart.toFixed(0)}-${segmentEnd.toFixed(0)}`;
+                
+                // 计算该分数段的学生数量
+                const studentCount = scores.filter(score => 
+                    score >= segmentStart && score <= segmentEnd
+                ).length;
+                
+                segments.push({
+                    label: segmentLabel,
+                    count: studentCount,
+                    percentage: ((studentCount / scores.length) * 100).toFixed(1)
+                });
+            }
+            
+            // 找到最大人数用于计算条形图宽度
+            const maxCount = Math.max(...segments.map(s => s.count));
+            
+            // 生成图表HTML
+            let chartHTML = '';
+            segments.forEach(segment => {
+                const barWidth = maxCount > 0 ? (segment.count / maxCount) * 100 : 0;
+                
+                chartHTML += `
+                    <div class="chart-row">
+                        <div class="chart-label" title="${segment.label}分">${segment.label}分</div>
+                        <div class="chart-bar-container">
+                            <div class="bar" style="width: ${barWidth}%; background: var(--primary-color); margin: 0 auto;" title="${segment.label}分: ${segment.count}人 (${segment.percentage}%)"></div>
+                            <div class="bar-value">${segment.count}人</div>
+                        </div>
+                        <div class="chart-percentage" style="color: var(--text-light); font-size: 10px; min-width: 35px; text-align: center;">
+                            ${segment.percentage}%
+                        </div>
+                    </div>
+                `;
+            });
+            
+            return chartHTML;
+        }
+
+        // 生成班级总分排名表
+        function generateClassRankingTable() {
+            if (!singleReportData || Object.keys(singleReportData).length === 0) {
+                return '<tr><td colspan="4">数据加载中...</td></tr>';
+            }
+            
+            // 收集所有学生的总分数据
+            const studentTotalScores = {};
+            
+            // 遍历所有科目的SingleReport数据
+            Object.keys(singleReportData).forEach(subjectKey => {
+                const subjectData = singleReportData[subjectKey];
+                
+                if (subjectData && subjectData.data && subjectData.data.singleExamAllStudentScores) {
+                    subjectData.data.singleExamAllStudentScores.forEach(student => {
+                        const studentId = student.studentId;
+                        if (!studentTotalScores[studentId]) {
+                            studentTotalScores[studentId] = {
+                                studentId: studentId,
+                                totalScore: 0,
+                                subjectCount: 0
+                            };
+                        }
+                        studentTotalScores[studentId].totalScore += student.essScore || 0;
+                        studentTotalScores[studentId].subjectCount += 1;
+                    });
+                }
+            });
+            
+            // 转换为数组并排序
+            const sortedStudents = Object.values(studentTotalScores)
+                .filter(student => student.subjectCount > 0) // 只包含有成绩数据的学生
+                .sort((a, b) => b.totalScore - a.totalScore); // 按总分从高到低排序
+            
+            if (sortedStudents.length === 0) {
+                return '<tr><td colspan="4">暂无班级排名数据</td></tr>';
+            }
+            
+            // 生成两列的表格行
+            let tableRows = '';
+            const halfLength = Math.ceil(sortedStudents.length / 2);
+            
+            for (let i = 0; i < halfLength; i++) {
+                const leftStudent = sortedStudents[i];
+                const rightStudent = sortedStudents[i + halfLength];
+                
+                const leftRank = i + 1;
+                const leftScore = leftStudent ? leftStudent.totalScore.toFixed(1) : '';
+                const leftName = leftStudent ? utils.getStudentName(leftStudent.studentId) : '';
+                const rightRank = rightStudent ? (i + halfLength + 1) : '';
+                const rightScore = rightStudent ? rightStudent.totalScore.toFixed(1) : '';
+                const rightName = rightStudent ? utils.getStudentName(rightStudent.studentId) : '';
+                
+                tableRows += `
+                    <tr>
+                        <td>${leftStudent ? `第 ${leftRank} 名` : ''}</td>
+                        <td>${leftScore}</td>
+                        <td class="name-column" style="display: none;">${leftName}</td>
+                        <td>${rightStudent ? `第 ${rightRank} 名` : ''}</td>
+                        <td>${rightScore}</td>
+                        <td class="name-column" style="display: none;">${rightName}</td>
+                    </tr>
+                `;
+            }
+            
+            return tableRows;
+        }
+
+        // 生成班级分析卡片
+        function generateClassAnalysisCards(classScores, studentScore) {
+            if (!classScores || !studentScore) {
+                return `
+                    <div class="score-item">
+                        <h4>班级信息</h4>
+                        <p>数据加载中...</p>
+                    </div>
+                    <div class="score-item">
+                        <h4>班级排名</h4>
+                        <p>数据加载中...</p>
+                    </div>
+                    <div class="score-item">
+                        <h4>班级平均分</h4>
+                        <p>数据加载中...</p>
+                    </div>
+                `;
+            }
+            
+            const classId = classScores.classId || '未知';
+            const teacherName = classScores.teacherName || '未知';
+            const studentCount = classScores.mecsStudentCount || 0;
+            const classOrder = classScores.mecsClassOrder || 0;
+            const avgScore = classScores.mecsAvgScore || 0;
+            const studentTotalScore = studentScore.messScore || 0;
+            
+            // 计算与平均分的差距
+            const scoreDiff = studentTotalScore - avgScore;
+            const diffText = scoreDiff >= 0 
+                ? `您的成绩超班级平均分 ${scoreDiff.toFixed(1)} 分`
+                : `您的成绩落后于班级平均分 ${Math.abs(scoreDiff).toFixed(1)} 分`;
+            const diffColor = scoreDiff >= 0 ? 'var(--success-color)' : 'var(--danger-color)';
+            
+            return `
+                <div class="score-item">
+                    <h4>班级信息</h4>
+                    <p><strong>${classId} 班</strong></p>
+                    <p>班主任：${teacherName} 老师</p>
+                    <p>班级参考人数：${studentCount} 人</p>
+                </div>
+                <div class="score-item">
+                    <h4>班级排名</h4>
+                    <p class="highlight">年级第 ${classOrder} 名</p>
+                    <p style="font-size: 11px; color: var(--text-light);">此处的班级排名指班级在年级中的排名，并非您在班级内部的排名</p>
+                </div>
+                <div class="score-item">
+                    <h4>班级平均分</h4>
+                    <p class="highlight">${avgScore.toFixed(1)}</p>
+                    <p style="color: ${diffColor}; font-weight: 600;">${diffText}</p>
+                </div>
+            `;
+        }
+
+        // 生成科目偏科分析图
+        function generateSubjectAnalysisChart(singleExams, studentScores) {
+            if (!singleExams || !studentScores) return '<p>数据加载中...</p>';
+            
+            let chartHTML = '';
+            
+            singleExams.forEach((exam, index) => {
+                const studentScore = studentScores[index] || {};
+                const subjectName = exam.seCourseName || '未知科目';
+                const score = studentScore.essScore || 0;
+                const fullScore = exam.seFullScore || 0;
+                const scoreRate = fullScore > 0 ? (score / fullScore) * 100 : 0;
+                
+                // 根据得分率确定颜色和状态
+                let barColor, status;
+                if (scoreRate >= 90) {
+                    barColor = 'var(--success-color)';
+                    status = '优秀';
+                } else if (scoreRate >= 80) {
+                    barColor = 'var(--primary-color)';
+                    status = '良好';
+                } else if (scoreRate >= 70) {
+                    barColor = 'var(--warning-color)';
+                    status = '需加强';
+                } else {
+                    barColor = 'var(--danger-color)';
+                    status = '薄弱';
+                }
+                
+                // 计算条形图宽度（最大100%）
+                const barWidth = Math.min(scoreRate, 100);
+                
+                chartHTML += `
+                    <div class="chart-row">
+                        <div class="chart-label" title="${subjectName}">${subjectName}</div>
+                        <div class="chart-bar-container">
+                            <div class="bar" style="width: ${barWidth}%; background: ${barColor};" title="${subjectName}: ${scoreRate.toFixed(1)}%"></div>
+                            <div class="bar-value">${scoreRate.toFixed(1)}%</div>
+                        </div>
+                        <div class="chart-status" style="color: ${barColor}; font-weight: 600; font-size: 11px; min-width: 40px; text-align: center;">
+                            ${status}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            return chartHTML;
+        }
+
+        // 生成各科成绩表格行
+        function generateSubjectTableRows(singleExams, studentScores) {
+            if (!singleExams || !studentScores) return '<tr><td colspan="8">数据加载中...</td></tr>';
+            
+            let rows = '';
+            
+            singleExams.forEach((exam, index) => {
+                const studentScore = studentScores[index] || {};
+                const subjectName = exam.seCourseName || '未知科目';
+                const score = studentScore.essScore || 0;
+                const fullScore = exam.seFullScore || 0;
+                const difficulty = exam.seDifficulty || 0;
+                const carelessIndex = studentScore.carelessIndex || 0;
+                const classOrder = studentScore.essClassOrder || 0;
+                const gradeOrder = studentScore.essGradeOrder || 0;
+                const potentialScore = studentScore.potentialScore || 0;
+                
+                rows += `
+                    <tr>
+                        <td>${subjectName}</td>
+                        <td>${score}</td>
+                        <td>${fullScore}</td>
+                        <td>${(difficulty * 100).toFixed(0)}%</td>
+                        <td>${(carelessIndex * 100).toFixed(0)}%</td>
+                        <td>第 ${classOrder} 名</td>
+                        <td>第 ${gradeOrder} 名</td>
+                        <td>${score + potentialScore}</td>
+                    </tr>
+                `;
+            });
+            
+            return rows;
+        }
+
+        // 渲染总分选项卡内容
+        function renderTotalScoreTab() {
+            if (!multiReportData) return;
+            
+            const tabTotal = document.getElementById('tab-total');
+            const studentScore = multiReportData.data?.multiExamStudentScore;
+            const singleExams = multiReportData.data?.multiExam?.singleExams;
+            const classScores = multiReportData.data?.multiExamClassScores?.[0];
+            
+            if (!studentScore || !singleExams) {
+                tabTotal.innerHTML = '<div class="section"><p>数据加载中...</p></div>';
+                return;
+            }
+            
+            // 计算满分
+            const fullScore = singleExams.reduce((sum, exam) => sum + (exam.seFullScore || 0), 0);
+            const totalScore = studentScore.messScore || 0;
+            const scoreRate = fullScore > 0 ? ((totalScore / fullScore) * 100).toFixed(1) : 0;
+            
+            // 获取排名信息
+            const classOrder = studentScore.messClassOrder || 0;
+            const gradeOrder = studentScore.messGradeOrder || 0;
+            const classStudentCount = classScores?.mecsStudentCount || 0;
+            
+            // 获取潜力信息
+            const potentialScore = studentScore.potentialScore || 0;
+            const potentialRank = studentScore.potentialRank || 0;
+            const potentialGradeOrder = gradeOrder - potentialRank;
+            
+            tabTotal.innerHTML = `
+                <div class="section">
+                    <h2>个人成绩分析</h2>
+                    <div class="score-card">
+                        <div class="score-item">
+                            <h4>总分成绩</h4>
+                            <p class="highlight">${totalScore}/${fullScore}</p>
+                            <p>得分率 ${scoreRate}%</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>班级排名</h4>
+                            <p class="highlight">第 ${classOrder} 名</p>
+                            <p>本班参考人数 ${classStudentCount} 人</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>年级排名</h4>
+                            <p class="highlight">第 ${gradeOrder} 名</p>
+                            <p>年级参考人数 ${multiReportData.data?.multiExamSchoolScore?.mecsStudentCount || 0} 人</p>
+                        </div>
+                        <div class="score-item potential">
+                            <h4>潜力分数</h4>
+                            <p class="highlight">${totalScore + potentialScore}</p>
+                            <p>潜力排名：提升${potentialRank}名 → 年级第${potentialGradeOrder}名</p>
+                        </div>
+                    </div>
+                    
+                    <h3>各科成绩表</h3>
+                    <div class="score-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>科目</th>
+                                    <th>分数</th>
+                                    <th>满分</th>
+                                    <th>难度</th>
+                                    <th>粗心指数</th>
+                                    <th>班级排名</th>
+                                    <th>年级排名</th>
+                                    <th>潜力分数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateSubjectTableRows(singleExams, studentScore.singleExamStudentScores)}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h3>得分率对比图</h3>
+                    <div class="distribution-chart">
+                        <div class="chart-container">
+                            ${generateScoreRateComparisonChart(singleExams, studentScore.singleExamStudentScores)}
+                        </div>
+                        <div class="chart-description">
+                            <p><strong>图表说明：</strong>此图表对比了个人各科得分率与年级平均得分率，帮助了解各科相对水平。</p>
+                            <p><strong>左侧条形：</strong>个人得分率 | <strong>右侧条形：</strong>年级平均得分率</p>
+                            <div style="margin-top: 8px;">
+                                <p><strong>颜色分类：</strong></p>
+                                <div class="color-legend" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #059669; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">绿色：通关学科（得分率≥95%）</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #1e40af; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">蓝色：一般学科</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #d97706; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">黄色：需巩固学科（年级平均-5% < 得分率 ≤ 年级平均+5%）</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #dc2626; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">红色：薄弱学科（≤年级平均-5%）</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3>科目偏科分析图</h3>
+                    <div class="distribution-chart">
+                        <div class="chart-container">
+                            ${generateSubjectAnalysisChart(singleExams, studentScore.singleExamStudentScores)}
+                        </div>
+                        <div class="chart-description">
+                            <p><strong>图表说明：</strong>此图表展示了各科目的得分率对比，帮助识别科目强弱项。</p>
+                            <div style="margin-top: 8px;">
+                                <p><strong>颜色分类：</strong></p>
+                                <div class="color-legend" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #059669; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">绿色：优秀科目（≥90%）</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #1e40af; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">蓝色：良好科目（80-89%）</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #d97706; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">黄色：需加强科目（70-79%）</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #dc2626; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">红色：薄弱科目（<70%）</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p style="margin-top: 8px;"><strong>建议：</strong>重点关注红色和黄色的科目，制定针对性的学习计划。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2>班级成绩分析</h2>
+                    <div class="score-card">
+                        ${generateClassAnalysisCards(multiReportData.data?.multiExamClassScores?.[0], studentScore)}
+                    </div>
+                    
+                    <div style="position: relative;">
+                        <h3>班级总分排名表</h3>
+                        <label class="toggle-name-btn">
+                            <input type="checkbox" id="toggleNameBtn-total" onchange="toggleNameColumn('total')">
+                            <span>显示姓名</span>
+                        </label>
+                    </div>
+                    <div class="score-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>班级排名</th>
+                                    <th>总分</th>
+                                    <th class="name-column" style="display: none;">姓名</th>
+                                    <th>班级排名</th>
+                                    <th>总分</th>
+                                    <th class="name-column" style="display: none;">姓名</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateClassRankingTable()}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h3>班级总分分布图</h3>
+                    <div class="distribution-chart">
+                        <div class="chart-container">
+                            ${generateClassScoreDistributionChart()}
+                        </div>
+                        <div class="chart-description">
+                            <p><strong>图表说明：</strong>此图表展示了班级总分分布情况，帮助了解班级整体成绩水平。</p>
+                            <p><strong>分数段划分：</strong>根据班级最高分和最低分自动划分分数段，每个分数段包含相同数量的学生。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2>年级成绩分析</h2>
+                    <div class="score-card">
+                        ${generateGradeAnalysisCards(multiReportData.data?.multiExamSchoolScore, studentScore)}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染科目选项卡内容
+        function renderSubjectTab(subjectIndex, subject) {
+            if (!multiReportData || !singleReportData) {
+                return;
+            }
+            
+            const tabId = `subject-${subjectIndex}`;
+            const tabContent = document.getElementById(`tab-${tabId}`);
+            const subjectName = subject.seCourseName || subject.seName || subject.reportName || '未知学科';
+            
+            // 获取该科目的SingleReport数据
+            const subjectKey = `subject-${subjectIndex}`;
+            const subjectData = singleReportData[subjectKey];
+            
+            if (!subjectData || !subjectData.data) {
+                tabContent.innerHTML = '<div class="section"><p>数据加载中...</p></div>';
+                return;
+            }
+            
+            // 获取学生成绩数据
+            const studentScore = subjectData.data.singleExamStudentScore;
+            const singleExam = subjectData.data.singleExam;
+            
+            if (!studentScore || !singleExam) {
+                tabContent.innerHTML = '<div class="section"><p>数据加载中...</p></div>';
+                return;
+            }
+            
+            // 计算得分率
+            const score = studentScore.essScore || 0;
+            const fullScore = singleExam.seFullScore || 0;
+            const scoreRate = fullScore > 0 ? ((score / fullScore) * 100).toFixed(1) : 0;
+            
+            // 获取排名信息
+            const classOrder = studentScore.essClassOrder || 0;
+            const gradeOrder = studentScore.essGradeOrder || 0;
+            const lastClassOrder = studentScore.lastClassOrder || 0;
+            const lastGradeOrder = studentScore.lastGradeOrder || 0;
+            
+            // 计算排名变化
+            const classRankChange = lastClassOrder > 0 ? lastClassOrder - classOrder : 0;
+            const gradeRankChange = lastGradeOrder > 0 ? lastGradeOrder - gradeOrder : 0;
+            
+            // 生成排名变化文本
+            function getRankChangeText(change, rankType) {
+                if (change === 0) {
+                    return `相较上次您的${rankType}排名保持不变`;
+                } else if (change > 0) {
+                    return `↑ 相较上次进步了 ${change} 名`;
+                } else {
+                    return `↓ 相较上次退步了 ${Math.abs(change)} 名`;
+                }
+            }
+            
+            // 生成排名变化颜色
+            function getRankChangeColor(change) {
+                if (change === 0) return 'var(--text-light)';
+                return change > 0 ? 'var(--success-color)' : 'var(--danger-color)';
+            }
+            
+            tabContent.innerHTML = `
+                <div class="section">
+                    <h2>个人成绩情况</h2>
+                    <div class="score-card">
+                        <div class="score-item">
+                            <h4>${subjectName}成绩</h4>
+                            <p class="highlight">${score}/${fullScore}</p>
+                            <p>得分率 ${scoreRate}%</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>粗心指数</h4>
+                            <p class="highlight">${studentScore.carelessIndex || 0}</p>
+                            <p>反映非知识性失分程度</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>班级排名</h4>
+                            <p class="highlight">第 ${classOrder} 名</p>
+                            <p style="color: ${getRankChangeColor(classRankChange)}; font-weight: 600;">${getRankChangeText(classRankChange, '班级')}</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>年级排名</h4>
+                            <p class="highlight">第 ${gradeOrder} 名</p>
+                            <p style="color: ${getRankChangeColor(gradeRankChange)}; font-weight: 600;">${getRankChangeText(gradeRankChange, '年级')}</p>
+                        </div>
+                    </div>
+                    
+                    <h3>潜力提升</h3>
+                    <div class="score-card">
+                        <div class="score-item potential">
+                            <h4>潜力分数</h4>
+                            <p class="highlight">提高${studentScore.potentialScore || 0}分 → ${score + (studentScore.potentialScore || 0)}分</p>
+                        </div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-item potential">
+                            <h4>潜力班级排名</h4>
+                            <p class="highlight">提升${studentScore.potentialClassOrder || 0}名 → 第${classOrder - (studentScore.potentialClassOrder || 0)}名</p>
+                        </div>
+                        <div class="score-item potential">
+                            <h4>潜力年级排名</h4>
+                            <p class="highlight">提升${studentScore.potentialOrder || 0}名 → 第${gradeOrder - (studentScore.potentialOrder || 0)}名</p>
+                        </div>
+                    </div>
+                    
+                    <h3>题目情况</h3>
+                    <div class="score-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>题号</th>
+                                    <th>类型</th>
+                                    <th>正确答案</th>
+                                    <th>对错情况</th>
+                                    <th>年级失分指数</th>
+                                    <th>平均分</th>
+                                    <th>难度</th>
+                                    <th>标签</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateQuestionTableRows(subjectData.data.examQuestions)}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h3>历史情况（超均率）</h3>
+                    ${generateHistoryTable(subjectData.data.studentHistoryScores)}
+                    
+                    <h3>知识点情况分析图</h3>
+                    <div class="distribution-chart">
+                        <div class="chart-container">
+                            ${generateKnowledgePointChart(subjectData.data.tagNameVOs)}
+                        </div>
+                        <div class="chart-description">
+                            <p><strong>图表说明：</strong>此图表对比了个人各知识点得分率与年级平均得分率，帮助识别知识点强弱项。</p>
+                            <p><strong>左侧条形：</strong>个人得分率 | <strong>右侧条形：</strong>年级平均得分率</p>
+                            <div style="margin-top: 8px;">
+                                <p><strong>颜色分类：</strong></p>
+                                <div class="color-legend" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #059669; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">绿色：通关知识点（≥95%）</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #1e40af; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">蓝色：一般知识点</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #d97706; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">黄色：需巩固知识点（年级平均±5%）</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #dc2626; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">红色：薄弱知识点（≤年级平均-5%）</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染科目选项卡内容
+        function renderSubjectTab(subjectIndex, subject) {
+            if (!multiReportData || !singleReportData) {
+                return;
+            }
+            
+            const tabId = `subject-${subjectIndex}`;
+            const tabContent = document.getElementById(`tab-${tabId}`);
+            const subjectName = subject.seCourseName || subject.seName || subject.reportName || '未知学科';
+            
+            // 获取该科目的SingleReport数据
+            const subjectKey = `subject-${subjectIndex}`;
+            const subjectData = singleReportData[subjectKey];
+            
+            if (!subjectData || !subjectData.data) {
+                tabContent.innerHTML = '<div class="section"><p>数据加载中...</p></div>';
+                return;
+            }
+            
+            // 获取学生成绩数据
+            const studentScore = subjectData.data.singleExamStudentScore;
+            const singleExam = subjectData.data.singleExam;
+            
+            if (!studentScore || !singleExam) {
+                tabContent.innerHTML = '<div class="section"><p>数据加载中...</p></div>';
+                return;
+            }
+            
+            // 计算得分率
+            const score = studentScore.essScore || 0;
+            const fullScore = singleExam.seFullScore || 0;
+            const scoreRate = fullScore > 0 ? ((score / fullScore) * 100).toFixed(1) : 0;
+            
+            // 获取排名信息
+            const classOrder = studentScore.essClassOrder || 0;
+            const gradeOrder = studentScore.essGradeOrder || 0;
+            const lastClassOrder = studentScore.lastClassOrder || 0;
+            const lastGradeOrder = studentScore.lastGradeOrder || 0;
+            
+            // 计算排名变化
+            const classRankChange = lastClassOrder > 0 ? lastClassOrder - classOrder : 0;
+            const gradeRankChange = lastGradeOrder > 0 ? lastGradeOrder - gradeOrder : 0;
+            
+            // 生成排名变化文本
+            function getRankChangeText(change, rankType) {
+                if (change === 0) {
+                    return `相较上次您的${rankType}排名保持不变`;
+                } else if (change > 0) {
+                    return `↑ 相较上次进步了 ${change} 名`;
+                } else {
+                    return `↓ 相较上次退步了 ${Math.abs(change)} 名`;
+                }
+            }
+            
+            // 生成排名变化颜色
+            function getRankChangeColor(change) {
+                if (change === 0) return 'var(--text-light)';
+                return change > 0 ? 'var(--success-color)' : 'var(--danger-color)';
+            }
+            
+            tabContent.innerHTML = `
+                <div class="section">
+                    <h2>个人成绩情况</h2>
+                    <div class="score-card">
+                        <div class="score-item">
+                            <h4>${subjectName}成绩</h4>
+                            <p class="highlight">${score}/${fullScore}</p>
+                            <p>得分率 ${scoreRate}%</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>粗心指数</h4>
+                            <p class="highlight">${studentScore.carelessIndex || 0}</p>
+                            <p>反映非知识性失分程度</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>班级排名</h4>
+                            <p class="highlight">第 ${classOrder} 名</p>
+                            <p style="color: ${getRankChangeColor(classRankChange)}; font-weight: 600;">${getRankChangeText(classRankChange, '班级')}</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>年级排名</h4>
+                            <p class="highlight">第 ${gradeOrder} 名</p>
+                            <p style="color: ${getRankChangeColor(gradeRankChange)}; font-weight: 600;">${getRankChangeText(gradeRankChange, '年级')}</p>
+                        </div>
+                    </div>
+                    
+                    <h3>潜力提升</h3>
+                    <div class="score-card">
+                        <div class="score-item potential">
+                            <h4>潜力分数</h4>
+                            <p class="highlight">提高${studentScore.potentialScore || 0}分 → ${score + (studentScore.potentialScore || 0)}分</p>
+                        </div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-item potential">
+                            <h4>潜力班级排名</h4>
+                            <p class="highlight">提升${studentScore.potentialClassOrder || 0}名 → 第${classOrder - (studentScore.potentialClassOrder || 0)}名</p>
+                        </div>
+                        <div class="score-item potential">
+                            <h4>潜力年级排名</h4>
+                            <p class="highlight">提升${studentScore.potentialOrder || 0}名 → 第${gradeOrder - (studentScore.potentialOrder || 0)}名</p>
+                        </div>
+                    </div>
+                    
+                    <h3>题目情况</h3>
+                    <div class="score-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>题号</th>
+                                    <th>类型</th>
+                                    <th>正确答案</th>
+                                    <th>对错情况</th>
+                                    <th>年级失分指数</th>
+                                    <th>平均分</th>
+                                    <th>难度</th>
+                                    <th>标签</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateQuestionTableRows(subjectData.data.examQuestions)}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h3>历史情况（超均率）</h3>
+                    ${generateHistoryTable(subjectData.data.studentHistoryScores)}
+                    
+                    <h3>知识点情况分析图</h3>
+                    <div class="distribution-chart">
+                        <div class="chart-container">
+                            ${generateKnowledgePointChart(subjectData.data.tagNameVOs)}
+                        </div>
+                        <div class="chart-description">
+                            <p><strong>图表说明：</strong>此图表对比了个人各知识点得分率与年级平均得分率，帮助识别知识点强弱项。</p>
+                            <p><strong>左侧条形：</strong>个人得分率 | <strong>右侧条形：</strong>年级平均得分率</p>
+                            <div style="margin-top: 8px;">
+                                <p><strong>颜色分类：</strong></p>
+                                <div class="color-legend" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #059669; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">绿色：通关知识点（≥95%）</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #1e40af; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">蓝色：一般知识点</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #d97706; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">黄色：需巩固知识点（年级平均±5%）</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <div style="width: 12px; height: 12px; background: #dc2626; border-radius: 2px;"></div>
+                                        <span style="font-size: 11px;">红色：薄弱知识点（≤年级平均-5%）</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2>年级学科情况</h2>
+                    <div class="score-card">
+                        <div class="score-item">
+                            <h4>难度</h4>
+                            <p class="highlight">${singleExam.seDifficulty || 0}</p>
+                            <p>考生的平均得分率</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>区分度</h4>
+                            <p class="highlight">${singleExam.seDiscrimination || 0}</p>
+                            <p>区分考生能力水平高低的指标</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>信度</h4>
+                            <p class="highlight">${singleExam.seReliability || 0}</p>
+                            <p>成绩的真实性，反映教考衔接程度</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>效度</h4>
+                            <p class="highlight">${singleExam.seValidity || 0}</p>
+                            <p>反映考试有效性的综合指标</p>
+                        </div>
+                        <div class="score-item">
+                            <h4>年级平均分</h4>
+                            <p class="highlight">${singleExam.seAvgScore || 0}</p>
+                            <p style="color: ${score > (singleExam.seAvgScore || 0) ? 'var(--success-color)' : 'var(--danger-color)'}; font-weight: 600;">
+                                ${score > (singleExam.seAvgScore || 0) ? 
+                                    `您的成绩超过平均分 ${(score - (singleExam.seAvgScore || 0)).toFixed(1)} 分` : 
+                                    `您的成绩落后平均分 ${((singleExam.seAvgScore || 0) - score).toFixed(1)} 分`
+                                }
+                            </p>
+                        </div>
+                        <div class="score-item">
+                            <h4>标准差</h4>
+                            <p class="highlight">${singleExam.seStandardDeviation || 0}</p>
+                            <p>反映成绩的离散程度</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2>班级学科情况</h2>
+                    <div style="position: relative;">
+                        <h3>本班考试成绩表</h3>
+                        <label class="toggle-name-btn">
+                            <input type="checkbox" id="toggleNameBtn-subject-${subjectIndex}" onchange="toggleNameColumn('subject-${subjectIndex}')">
+                            <span>显示姓名</span>
+                        </label>
+                    </div>
+                    <div class="score-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>成绩</th>
+                                    <th class="name-column" style="display: none;">姓名</th>
+                                    <th>年级排名</th>
+                                    <th>序号</th>
+                                    <th>成绩</th>
+                                    <th class="name-column" style="display: none;">姓名</th>
+                                    <th>年级排名</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateClassScoreTable(subjectData.data.singleExamAllStudentScores)}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h3>班级成绩分布图</h3>
+                    <div class="distribution-chart">
+                        <div class="chart-container">
+                            ${generateSubjectScoreDistributionChart(subjectData)}
+                        </div>
+                        <div class="chart-description">
+                            <p><strong>图表说明：</strong>此图表展示了本班${subjectName}成绩分布情况，帮助了解班级在该科目的整体成绩水平。</p>
+                            <p><strong>分数段划分：</strong>根据班级最高分和最低分自动划分分数段，每个分数段包含相同数量的学生。</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 生成题目表格行
+        function generateQuestionTableRows(examQuestions) {
+            if (!examQuestions || !Array.isArray(examQuestions) || examQuestions.length === 0) {
+                return '<tr><td colspan="8" style="text-align: center; color: var(--text-light);">暂无题目数据</td></tr>';
+            }
+            
+            // 按题号名称排序
+            const sortedQuestions = examQuestions.sort((a, b) => {
+                const aName = a.eqDisplayName || '';
+                const bName = b.eqDisplayName || '';
+                return aName.localeCompare(bName, 'zh-CN', { numeric: true });
+            });
+            
+            return sortedQuestions.map(question => {
+                const questionName = question.eqDisplayName || '未知题号';
+                const answerType = question.eqAnswerTypeName || '未知类型';
+                const correctAnswer = question.eqCorrectAnswer || '无';
+                const personScore = question.personScore || 0;
+                const fullScore = question.eqFullScore || 0;
+                const cautionIndex = question.cautionIndex || 0;
+                const avgScore = question.eqAvgScore || 0;
+                const difficulty = question.eqDifficulty || '未知';
+                const knowTag = question.qstKnowTagName || '无';
+                
+                // 判断对错情况
+                let resultStatus, resultColor;
+                if (personScore === fullScore && fullScore > 0) {
+                    resultStatus = '正确';
+                    resultColor = 'var(--success-color)';
+                } else if (personScore > 0 && personScore < fullScore) {
+                    resultStatus = '半对';
+                    resultColor = 'var(--warning-color)';
+                } else {
+                    resultStatus = '错误';
+                    resultColor = 'var(--danger-color)';
+                }
+                
+                return `
+                    <tr>
+                        <td>${questionName}</td>
+                        <td>${answerType}</td>
+                        <td>${correctAnswer}</td>
+                        <td style="color: ${resultColor}; font-weight: 600;">${resultStatus}(${personScore}/${fullScore})</td>
+                        <td>${cautionIndex.toFixed(2)}</td>
+                        <td>${avgScore.toFixed(1)}</td>
+                        <td>${difficulty}</td>
+                        <td>${knowTag}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 生成历史超均率表格
+        function generateHistoryTable(studentHistoryScores) {
+            if (!studentHistoryScores || !Array.isArray(studentHistoryScores) || studentHistoryScores.length === 0) {
+                return '<p>暂无历史数据</p>';
+            }
+            
+            // 只取最近八次考试
+            const recentExams = studentHistoryScores.slice(-8);
+            
+            // 计算超均率并排序（按时间顺序）
+            const examData = recentExams.map(exam => {
+                const personScore = exam.personScore || 0;
+                const avgScore = exam.seAvgScore || 0;
+                const overRate = avgScore > 0 ? ((personScore - avgScore) / avgScore * 100) : 0;
+                
+                return {
+                    examName: exam.seName || '未知考试',
+                    examDate: exam.seDate || '',
+                    overRate: overRate
+                };
+            });
+            
+            // 生成表格HTML
+            let tableRows = '';
+            
+            examData.forEach((exam, index) => {
+                // 格式化考试名称（去掉科目后缀）
+                const examName = exam.examName.replace(/_[^_]+$/, '');
+                
+                tableRows += `
+                    <tr>
+                        <td>${examName}</td>
+                        <td style="color: ${exam.overRate >= 0 ? 'var(--success-color)' : 'var(--danger-color)'}; font-weight: 600;">
+                            ${exam.overRate >= 0 ? '+' : ''}${exam.overRate.toFixed(1)}%
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            return `
+                <div class="score-table">
+                    <table style="min-width:100px;">
+                        <thead>
+                            <tr>
+                                <th style="width: 200px;">考试名称</th>
+                                <th style="width: 50px;">超均率</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRows}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // 生成知识点情况分析图
+        function generateKnowledgePointChart(tagNameVOs) {
+            if (!tagNameVOs || !Array.isArray(tagNameVOs) || tagNameVOs.length < 2) {
+                return '<p>暂无知识点数据</p>';
+            }
+            
+            // 获取年级平均分数据（id为-1）和个人数据（id为-2）
+            const gradeData = tagNameVOs.find(item => item.id === "-1");
+            const personalData = tagNameVOs.find(item => item.id === "-2");
+            
+            if (!gradeData || !personalData || !gradeData.tagScoreVOs || !personalData.tagScoreVOs) {
+                return '<p>知识点数据不完整</p>';
+            }
+            
+            // 创建知识点映射，按名称排序
+            const knowledgePoints = new Map();
+            
+            // 添加年级数据
+            gradeData.tagScoreVOs.forEach(item => {
+                knowledgePoints.set(item.tagName, {
+                    tagName: item.tagName,
+                    gradeScore: item.scoreProportion || 0,
+                    personalScore: 0
+                });
+            });
+            
+            // 添加个人数据
+            personalData.tagScoreVOs.forEach(item => {
+                if (knowledgePoints.has(item.tagName)) {
+                    knowledgePoints.get(item.tagName).personalScore = item.scoreProportion || 0;
+                } else {
+                    knowledgePoints.set(item.tagName, {
+                        tagName: item.tagName,
+                        gradeScore: 0,
+                        personalScore: item.scoreProportion || 0
+                    });
+                }
+            });
+            
+            // 转换为数组并按名称排序
+            const sortedPoints = Array.from(knowledgePoints.values()).sort((a, b) => {
+                return a.tagName.localeCompare(b.tagName, 'zh-CN', { numeric: true });
+            });
+            
+            // 生成图表HTML
+            let chartHTML = '';
+            
+            sortedPoints.forEach(point => {
+                const personalRate = point.personalScore;
+                const gradeRate = point.gradeScore;
+                
+                // 计算条形图宽度（按比例分配整个容器）
+                const totalWidth = 100;
+                const personalBarWidth = totalWidth * (personalRate / (personalRate + gradeRate));
+                const gradeBarWidth = totalWidth * (gradeRate / (personalRate + gradeRate));
+                
+                // 颜色分类逻辑
+                let personalColor, personalTextColor;
+                const diff = personalRate - gradeRate;
+                
+                if (personalRate >= 95) {
+                    // 绿色 - 通关知识点（得分率 ≥ 95%）
+                    personalColor = '#059669';
+                    personalTextColor = '#059669';
+                } else if (diff <= -5) {
+                    // 红色 - 薄弱知识点（得分率 ≤ 年级平均-5%）
+                    personalColor = '#dc2626';
+                    personalTextColor = '#dc2626';
+                } else if (diff > -5 && diff <= 5) {
+                    // 黄色 - 需巩固知识点（年级平均-5% < 得分率 ≤ 年级平均+5%）
+                    personalColor = '#d97706';
+                    personalTextColor = '#d97706';
+                } else {
+                    // 蓝色 - 一般知识点（其他情况）
+                    personalColor = '#1e40af';
+                    personalTextColor = '#1e40af';
+                }
+                
+                chartHTML += `
+                    <div class="chart-row">
+                        <div class="chart-label" title="${point.tagName}">${point.tagName}</div>
+                        <div class="comparison-container">
+                            <div class="bar-container-left" style="width: ${personalBarWidth}%;">
+                                <div class="bar personal-bar" style="width: 100%; background: ${personalColor};" title="知识点${point.tagName} 个人得分率: ${personalRate.toFixed(1)}%"></div>
+                            </div>
+                            <div class="bar-container-right" style="width: ${gradeBarWidth}%;">
+                                <div class="bar school-bar" style="width: 100%; background: var(--success-color);" title="知识点${point.tagName} 年级平均得分率: ${gradeRate.toFixed(1)}%"></div>
+                            </div>
+                        </div>
+                        <div class="rate-values">
+                            <span style="color: ${personalTextColor}; font-weight: 600;">${personalRate.toFixed(1)}%</span>
+                            <span style="margin: 0 4px;">|</span>
+                            <span style="color: var(--success-color); font-weight: 600;">${gradeRate.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            return chartHTML;
+        }
+
+        // 生成班级成绩表
+        function generateClassScoreTable(singleExamAllStudentScores) {
+            if (!singleExamAllStudentScores || !Array.isArray(singleExamAllStudentScores) || singleExamAllStudentScores.length === 0) {
+                return '<tr><td colspan="6" style="text-align: center; color: var(--text-light);">暂无班级数据</td></tr>';
+            }
+            
+            // 按班级排名排序
+            const sortedStudents = singleExamAllStudentScores.sort((a, b) => {
+                return (a.essClassOrder || 0) - (b.essClassOrder || 0);
+            });
+            
+            // 计算每列应该显示的学生数量
+            const totalStudents = sortedStudents.length;
+            const studentsPerColumn = Math.ceil(totalStudents / 2);
+            
+            let tableHTML = '';
+            
+            // 生成表格行
+            for (let i = 0; i < studentsPerColumn; i++) {
+                const leftStudent = sortedStudents[i];
+                const rightStudent = sortedStudents[i + studentsPerColumn];
+                
+                tableHTML += '<tr>';
+                
+                // 左列数据
+                if (leftStudent) {
+                    const leftName = utils.getStudentName(leftStudent.studentId);
+                    tableHTML += `
+                        <td>${leftStudent.essClassOrder || 0}</td>
+                        <td>${leftStudent.essScore || 0}</td>
+                        <td class="name-column" style="display: none;">${leftName}</td>
+                        <td>第 ${leftStudent.essGradeOrder || 0} 名</td>
+                    `;
+                } else {
+                    tableHTML += '<td></td><td></td><td class="name-column" style="display: none;"></td><td></td>';
+                }
+                
+                // 右列数据
+                if (rightStudent) {
+                    const rightName = utils.getStudentName(rightStudent.studentId);
+                    tableHTML += `
+                        <td>${rightStudent.essClassOrder || 0}</td>
+                        <td>${rightStudent.essScore || 0}</td>
+                        <td class="name-column" style="display: none;">${rightName}</td>
+                        <td>第 ${rightStudent.essGradeOrder || 0} 名</td>
+                    `;
+                } else {
+                    tableHTML += '<td></td><td></td><td class="name-column" style="display: none;"></td><td></td>';
+                }
+                
+                tableHTML += '</tr>';
+            }
+            
+            return tableHTML;
+        }
+
+
+
+        // 切换姓名列显示/隐藏
+        function toggleNameColumn(tableType) {
+            const checkbox = document.getElementById(`toggleNameBtn-${tableType}`);
+            const table = checkbox.parentElement.parentElement.nextElementSibling.querySelector('table');
+            const nameColumns = table.querySelectorAll('.name-column');
+            const span = checkbox.parentElement.querySelector('span');
+            
+            if (checkbox.checked) {
+                // 显示姓名列
+                nameColumns.forEach(col => col.style.display = 'table-cell');
+                span.textContent = '忽略姓名';
+            } else {
+                // 隐藏姓名列
+                nameColumns.forEach(col => col.style.display = 'none');
+                span.textContent = '显示姓名';
+            }
+        }
+
+        // 更新header信息
+        function updateHeaderInfo(multiReportData) {
+            const headerInfo = document.getElementById('headerInfo');
+            
+            // 获取学生信息
+            const studentScore = multiReportData.data?.multiExamStudentScore;
+            const singleExams = multiReportData.data?.multiExam?.singleExams;
+            
+            if (studentScore && singleExams) {
+                const studentName = studentScore.studentName || '未知';
+                const totalScore = studentScore.messScore || 0;
+                
+                // 计算满分（所有科目的满分之和）
+                const fullScore = singleExams.reduce((sum, exam) => sum + (exam.seFullScore || 0), 0);
+                
+                // 计算得分率
+                const scoreRate = fullScore > 0 ? ((totalScore / fullScore) * 100).toFixed(1) : 0;
+                
+                headerInfo.innerHTML = `
+                    <div class="header-item">
+                        <strong>学生姓名</strong>
+                        <span>${studentName}</span>
+                    </div>
+                    <div class="header-item">
+                        <strong>总分</strong>
+                        <span>${totalScore}/${fullScore}</span>
+                    </div>
+                    <div class="header-item">
+                        <strong>得分率</strong>
+                        <span>${scoreRate}%</span>
+                    </div>
+                `;
+            } else {
+                // 如果数据不完整，显示错误信息
+                headerInfo.innerHTML = `
+                    <div class="header-item">
+                        <strong>学生姓名</strong>
+                        <span>数据错误</span>
+                    </div>
+                    <div class="header-item">
+                        <strong>总分</strong>
+                        <span>数据错误</span>
+                    </div>
+                    <div class="header-item">
+                        <strong>得分率</strong>
+                        <span>数据错误</span>
+                    </div>
+                `;
+            }
+        }
+
+        // 创建Tab栏
+        function createTabs(subjects) {
+            const tabs = document.getElementById('tabs');
+            const tabContent = document.getElementById('tabContent');
+            
+            // 隐藏加载信息
+            document.getElementById('loadingInfo').style.display = 'none';
+            tabs.style.display = 'flex';
+            
+            // 创建Tab按钮
+            let tabButtons = '<div class="tab active" data-tab="total">总分</div>';
+            let tabContents = '<div class="tab-content active" id="tab-total"></div>';
+            
+            subjects.forEach((subject, index) => {
+                const subjectName = subject.seCourseName || subject.seName || subject.reportName || '未知学科';
+                const tabId = `subject-${index}`;
+                
+                tabButtons += `<div class="tab" data-tab="${tabId}">${subjectName}</div>`;
+                tabContents += `<div class="tab-content" id="tab-${tabId}"></div>`;
+            });
+            
+            tabs.innerHTML = tabButtons;
+            tabContent.innerHTML = tabContents;
+            
+            // 添加Tab切换事件
+            const tabItems = document.querySelectorAll('.tab');
+            const tabContentElements = document.querySelectorAll('.tab-content');
+            let isTransitioning = false;
+            
+            tabItems.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // 防止快速点击导致的卡顿
+                    if (isTransitioning) return;
+                    
+                    // 检查是否已经是当前激活的选项卡
+                    if (this.classList.contains('active')) return;
+                    
+                    isTransitioning = true;
+                    
+                    // 获取当前激活的选项卡和内容
+                    const activeTab = document.querySelector('.tab.active');
+                    const activeContent = document.querySelector('.tab-content.active');
+                    
+                    // 移除当前激活状态
+                    if (activeTab) activeTab.classList.remove('active');
+                    if (activeContent) activeContent.classList.remove('active');
+                    
+                    // 添加active类到当前tab
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab');
+                    const targetTabContent = document.getElementById(`tab-${tabId}`);
+                    if (targetTabContent) {
+                        targetTabContent.classList.add('active');
+                    }
+                    
+                    // 短暂延迟后重置状态
+                    setTimeout(() => {
+                        isTransitioning = false;
+                    }, 150);
+                });
+            });
+        }
+
+        // 发送API请求
+        async function sendRequest(url, requestBody) {
+            const GUID = utils.generateGuid();
+            const TIMESTAMP = Date.now().toString();
+            const LOGIN_NAME = requestBody.schoolId + "-" + requestBody.studentId;
+
+            const bodyJson = JSON.stringify(requestBody);
+            const encryptedBody = utils.aesEncryptEcb(bodyJson, AES_KEY);
+            const signStr = encryptedBody + LOGIN_NAME + GUID + TIMESTAMP;
+            const sign = utils.md5(signStr);
+
+            const headers = {
+                'Content-Type': 'application/json;charset=UTF-8',
+                'User-Agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36 Edg/138.0.0.0',
+                'Referer': 'http://yun.etxue.cn/',
+                'Origin': 'http://yun.etxue.cn',
+                'guid': GUID,
+                'loginName': LOGIN_NAME,
+                'timestamp': TIMESTAMP,
+                'sign': sign
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers,
+                    body: encryptedBody
+                });
+
+                const data = await response.json();
+                return { success: response.ok && data.rel, data: data };
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        // 获取MultiReport
+        async function getMultiReport(studentId, schoolId, meId) {
+            const requestBody = { studentId, schoolId, meId };
+            return await sendRequest(MULTI_REPORT_URL, requestBody);
+        }
+
+        // 获取SingleReport
+        async function getSingleReport(studentId, schoolId, meId, seId) {
+            const requestBody = { studentId, schoolId, meId, seId };
+            return await sendRequest(SINGLE_REPORT_URL, requestBody);
+        }
+
+        // 页面加载时执行
+        window.addEventListener('load', async function() {
+            const params = getUrlParams();
+            
+            if (!params.studentId || !params.schoolId || !params.meId) {
+                document.getElementById('loadingInfo').innerHTML = `
+                    <h3 style="color: var(--danger-color);">参数错误</h3>
+                    <p>缺少必要的参数，请返回重新选择考试</p>
+                `;
+                return;
+            }
+
+            displayExamInfo(params);
+
+            // 获取MultiReport
+            const multiReportResult = await getMultiReport(params.studentId, params.schoolId, params.meId);
+            
+            if (multiReportResult.success) {
+                // 保存MultiReport数据
+                multiReportData = multiReportResult.data;
+                
+                // 更新header信息
+                updateHeaderInfo(multiReportResult.data);
+                
+                // 从MultiReport中获取学科列表
+                const subjects = multiReportResult.data.data || [];
+                
+                // 确保subjects是数组
+                let validSubjects = [];
+                if (Array.isArray(subjects)) {
+                    validSubjects = subjects.filter(subject => subject.seId && subject.seId !== -1 && subject.seCourseName);
+                } else if (subjects && typeof subjects === 'object') {
+                    // 如果subjects是对象，尝试转换为数组
+                    const subjectsArray = Object.values(subjects);
+                    validSubjects = subjectsArray.filter(subject => subject.seId && subject.seId !== -1 && subject.seCourseName);
+                } else {
+                    // 尝试从其他字段获取学科信息
+                    if (multiReportResult.data.studentReportInfos && Array.isArray(multiReportResult.data.studentReportInfos)) {
+                        validSubjects = multiReportResult.data.studentReportInfos.filter(subject => subject.seId && subject.seId !== -1 && subject.seCourseName);
+                    }
+                }
+                
+                // 如果还是没有找到，尝试遍历整个MultiReport数据结构
+                if (validSubjects.length === 0) {
+                    // 递归查找包含seId和seCourseName的对象
+                    function findSubjectsWithSeId(obj, path = '') {
+                        const results = [];
+                        
+                        if (typeof obj === 'object' && obj !== null) {
+                            for (const key in obj) {
+                                const currentPath = path ? `${path}.${key}` : key;
+                                
+                                if (obj[key] && typeof obj[key] === 'object') {
+                                    // 如果当前对象有seId字段，且不为-1，同时有seCourseName
+                                    if (obj[key].seId && obj[key].seId !== -1 && obj[key].seCourseName) {
+                                        results.push({
+                                            ...obj[key],
+                                            _path: currentPath
+                                        });
+                                    }
+                                    
+                                    // 递归查找
+                                    results.push(...findSubjectsWithSeId(obj[key], currentPath));
+                                }
+                            }
+                        }
+                        
+                        return results;
+                    }
+                    
+                    const foundSubjects = findSubjectsWithSeId(multiReportResult.data);
+                    
+                    if (foundSubjects.length > 0) {
+                        validSubjects = foundSubjects;
+                    }
+                }
+                
+                if (validSubjects.length > 0) {
+                    // 保存到全局变量
+                    globalSubjects = validSubjects;
+                    // 创建Tab栏
+                    createTabs(validSubjects);
+                    
+                    for (let i = 0; i < validSubjects.length; i++) {
+                        const subject = validSubjects[i];
+                        const subjectName = subject.seCourseName || subject.seName || subject.reportName || '未知学科';
+                        
+                        const singleReportResult = await getSingleReport(
+                            params.studentId, 
+                            params.schoolId, 
+                            params.meId, 
+                            subject.seId
+                        );
+                        
+                        if (singleReportResult.success) {
+                            // 保存SingleReport数据
+                            const key = `subject-${i}`;
+                            singleReportData[key] = singleReportResult.data;
+                        }
+                    }
+                    
+                    // 渲染所有选项卡的内容
+                    renderTotalScoreTab();
+                    
+                    // 渲染所有科目选项卡的内容
+                    for (let i = 0; i < validSubjects.length; i++) {
+                        renderSubjectTab(i, validSubjects[i]);
+                    }
+                } else {
+                    document.getElementById('loadingInfo').innerHTML = `
+                        <h3 style="color: var(--danger-color);">未找到学科报告</h3>
+                        <p>该考试暂无有效的学科报告数据</p>
+                    `;
+                }
+            } else {
+                console.error('获取MultiReport失败:', multiReportResult.error || '未知错误');
+                document.getElementById('loadingInfo').innerHTML = `
+                    <h3 style="color: var(--danger-color);">获取失败</h3>
+                    <p>${multiReportResult.error || '未知错误'}</p>
+                `;
+            }
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考试信息查询结果</title>
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --primary-light: #3b82f6;
+            --secondary-color: #f1f5f9;
+            --border-color: #cbd5e1;
+            --text-color: #1e293b;
+            --text-light: #64748b;
+            --success-color: #059669;
+            --danger-color: #dc2626;
+            --shadow-sm: 0 1px 2px 0 rgb(30 64 175 / 0.1);
+            --shadow-md: 0 2px 4px -1px rgb(30 64 175 / 0.1), 0 1px 2px -2px rgb(30 64 175 / 0.1);
+            --shadow-lg: 0 4px 6px -3px rgb(30 64 175 / 0.1), 0 2px 4px -4px rgb(30 64 175 / 0.1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 8px;
+            color: var(--text-color);
+            line-height: 1.4;
+            font-size: 14px;
+            background: #ffffff;
+            min-height: 100vh;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 15px 10px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .student-info {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .student-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+        }
+
+        .info-item {
+            text-align: center;
+            padding: 8px;
+            background: var(--secondary-color);
+            border-radius: 6px;
+        }
+
+        .info-item strong {
+            display: block;
+            font-size: 11px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        .info-item span {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .exam-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .exam-item {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .exam-item:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+            border-color: var(--primary-color);
+        }
+
+        .exam-item:active {
+            transform: translateY(0);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .exam-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary-color);
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .exam-name {
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 16px;
+            line-height: 1.3;
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .exam-date {
+            color: var(--text-light);
+            font-size: 13px;
+            background: var(--secondary-color);
+            padding: 4px 10px;
+            border-radius: 16px;
+            white-space: nowrap;
+            font-weight: 500;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .loading .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state, .error-state {
+            text-align: center;
+            padding: 60px 20px;
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            color: var(--text-light);
+        }
+
+        .error-state {
+            color: var(--danger-color);
+        }
+
+        .empty-state h3, .error-state h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state h3 {
+            color: var(--text-color);
+        }
+
+        .error-state h3 {
+            color: var(--danger-color);
+        }
+
+        .empty-state p, .error-state p {
+            font-size: 14px;
+        }
+
+        .back-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            width: 100%;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .back-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .logout-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .logout-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(30, 64, 175, 0.3);
+        }
+
+        .logout-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+                font-size: 13px;
+            }
+
+            .header {
+                padding: 12px 8px;
+            }
+
+            .header h1 {
+                font-size: 16px;
+            }
+
+            .header p {
+                font-size: 12px;
+            }
+
+            .student-info {
+                padding: 10px;
+            }
+
+            .student-info-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+
+            .info-item {
+                padding: 6px;
+            }
+
+            .info-item strong {
+                font-size: 10px;
+            }
+
+            .info-item span {
+                font-size: 12px;
+            }
+
+            .exam-list {
+                gap: 10px;
+            }
+
+            .exam-item {
+                padding: 14px;
+            }
+
+            .exam-header {
+                gap: 10px;
+            }
+
+            .exam-name {
+                font-size: 15px;
+                line-height: 1.2;
+            }
+
+            .exam-date {
+                font-size: 12px;
+                padding: 3px 8px;
+            }
+
+            .back-btn {
+                padding: 10px 20px;
+                font-size: 13px;
+            }
+
+            .logout-btn {
+                bottom: 15px;
+                right: 15px;
+                padding: 10px 16px;
+                font-size: 12px;
+            }
+        }
+
+        @media (orientation: landscape) and (max-height: 500px) {
+            .header {
+                padding: 8px;
+                margin-bottom: 10px;
+            }
+
+            .header h1 {
+                font-size: 14px;
+                margin-bottom: 4px;
+            }
+
+            .header p {
+                font-size: 11px;
+            }
+
+            .student-info {
+                padding: 8px;
+                margin-bottom: 10px;
+            }
+
+            .student-info-grid {
+                gap: 6px;
+            }
+
+            .info-item {
+                padding: 4px;
+            }
+
+            .info-item strong {
+                font-size: 9px;
+            }
+
+            .info-item span {
+                font-size: 11px;
+            }
+
+            .exam-list {
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+
+            .exam-item {
+                padding: 12px;
+            }
+
+            .exam-name {
+                font-size: 14px;
+            }
+
+            .exam-date {
+                font-size: 11px;
+                padding: 2px 6px;
+            }
+
+            .back-btn {
+                padding: 8px 16px;
+                font-size: 12px;
+                margin-top: 10px;
+            }
+
+            .logout-btn {
+                bottom: 10px;
+                right: 10px;
+                padding: 8px 14px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>考试信息查询结果</h1>
+            <p>学生考试信息详细列表</p>
+        </div>
+
+        <div class="student-info" id="studentInfo">
+            <div class="student-info-grid">
+                <div class="info-item">
+                    <strong>学生ID</strong>
+                    <span id="studentIdDisplay"></span>
+                </div>
+                <div class="info-item">
+                    <strong>学校ID</strong>
+                    <span id="schoolIdDisplay"></span>
+                </div>
+                <div class="info-item">
+                    <strong>查询时间</strong>
+                    <span id="queryTime"></span>
+                </div>
+            </div>
+        </div>
+
+        <div id="examContainer">
+            <div class="loading">
+                <div class="spinner"></div>
+                正在加载考试信息...
+            </div>
+        </div>
+
+        <!-- 退出账号按钮 -->
+        <button class="logout-btn" onclick="logout()">
+            退出账号
+        </button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script>
+        // 常量定义
+        const AES_KEY = "abcdefgabcdefg12";
+        const API_URL = 'http://analysis-slb.etxue.net:8083/analysis/api/app/student/getUserMultiExamByStudentIdAndSchoolId';
+        
+        // 工具函数
+        const utils = {
+            aesEncryptEcb(plaintext, key) {
+                const keyBytes = CryptoJS.enc.Utf8.parse(key);
+                const encrypted = CryptoJS.AES.encrypt(plaintext, keyBytes, {
+                    mode: CryptoJS.mode.ECB,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+                return encrypted.toString();
+            },
+
+            md5(text) {
+                return CryptoJS.MD5(text).toString();
+            },
+
+            generateGuid() {
+                const randStr = n => Array.from({length: n}, () => 
+                    '0123456789abcdef'[Math.floor(Math.random() * 16)]
+                ).join('');
+                return `${randStr(8)}-${randStr(4)}-${randStr(4)}-${randStr(4)}-${randStr(12)}`;
+            },
+
+            formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                });
+            }
+        };
+
+        // DOM元素缓存
+        const elements = {
+            studentIdDisplay: document.getElementById('studentIdDisplay'),
+            schoolIdDisplay: document.getElementById('schoolIdDisplay'),
+            queryTime: document.getElementById('queryTime'),
+            examContainer: document.getElementById('examContainer')
+        };
+
+        // 从URL参数获取数据
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                studentId: params.get('studentId'),
+                schoolId: params.get('schoolId'),
+                data: params.get('data'),
+                autoLogin: params.get('autoLogin')
+            };
+        }
+
+        // 显示学生信息
+        function displayStudentInfo(studentId, schoolId) {
+            elements.studentIdDisplay.textContent = studentId;
+            elements.schoolIdDisplay.textContent = schoolId;
+            elements.queryTime.textContent = new Date().toLocaleString('zh-CN');
+        }
+
+        // 返回查询页面
+        function goBack() {
+            localStorage.removeItem('savedStudentId');
+            localStorage.removeItem('savedSchoolId');
+            window.location.href = 'index.html';
+        }
+
+        // 退出账号
+        function logout() {
+            localStorage.removeItem('savedStudentId');
+            localStorage.removeItem('savedSchoolId');
+            window.location.href = 'index.html';
+        }
+
+        // 打开考试详情页面
+        function openExamDetail(meId, examName, examDate) {
+            const params = getUrlParams();
+            const studentId = params.studentId;
+            const schoolId = params.schoolId;
+            
+            const detailUrl = `detail.html?studentId=${studentId}&schoolId=${schoolId}&meId=${meId}&examName=${encodeURIComponent(examName)}&examDate=${encodeURIComponent(examDate)}`;
+            window.open(detailUrl, '_blank');
+        }
+
+        // 显示考试列表
+        function displayExamList(data) {
+            if (!data || !data.data || data.data.length === 0) {
+                elements.examContainer.innerHTML = `
+                    <div class="error-state">
+                        <h3>身份证号错误</h3>
+                        <p>未找到该学生的考试记录，请检查身份证号是否正确</p>
+                        <button class="back-btn" onclick="goBack()">返回查询页面</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<div class="exam-list">';
+            data.data.forEach((exam) => {
+                const examDate = utils.formatDate(exam.examDate);
+                html += `
+                    <div class="exam-item" onclick="openExamDetail('${exam.meId}', '${exam.examName}', '${examDate}')">
+                        <div class="exam-header">
+                            <div class="exam-name">${exam.examName}</div>
+                            <div class="exam-date">${examDate}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            elements.examContainer.innerHTML = html;
+        }
+
+        // 显示错误状态
+        function showError(title, message) {
+            elements.examContainer.innerHTML = `
+                <div class="error-state">
+                    <h3>${title}</h3>
+                    <p>${message}</p>
+                    <button class="back-btn" onclick="goBack()">返回查询页面</button>
+                </div>
+            `;
+        }
+
+        // 重新查询数据
+        async function queryExamData(studentId, schoolId) {
+            try {
+                const GUID = utils.generateGuid();
+                const TIMESTAMP = Date.now().toString();
+                const LOGIN_NAME = schoolId + "-" + studentId;
+
+                const requestBody = { studentId, schoolId };
+                const bodyJson = JSON.stringify(requestBody);
+                const encryptedBody = utils.aesEncryptEcb(bodyJson, AES_KEY);
+                const signStr = encryptedBody + LOGIN_NAME + GUID + TIMESTAMP;
+                const sign = utils.md5(signStr);
+
+                const headers = {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                    'User-Agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36 Edg/138.0.0.0',
+                    'Referer': 'http://yun.etxue.cn/',
+                    'Origin': 'http://yun.etxue.cn',
+                    'guid': GUID,
+                    'loginName': LOGIN_NAME,
+                    'timestamp': TIMESTAMP,
+                    'sign': sign
+                };
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers,
+                    body: encryptedBody
+                });
+
+                const data = await response.json();
+                
+                if (response.ok && data.rel) {
+                    displayExamList(data);
+                } else {
+                    showError('查询失败', data.message || '未知错误');
+                }
+                
+            } catch (error) {
+                showError('网络错误', error.message);
+            }
+        }
+
+        // 页面加载时执行
+        window.addEventListener('load', function() {
+            const params = getUrlParams();
+            
+            if (params.studentId && params.schoolId) {
+                displayStudentInfo(params.studentId, params.schoolId);
+                
+                if (params.autoLogin === 'true') {
+                    queryExamData(params.studentId, params.schoolId);
+                } else if (params.data) {
+                    try {
+                        const examData = JSON.parse(decodeURIComponent(params.data));
+                        displayExamList(examData);
+                    } catch (error) {
+                        showError('数据解析错误', '无法解析考试数据，请重新查询');
+                    }
+                } else {
+                    queryExamData(params.studentId, params.schoolId);
+                }
+            } else {
+                showError('参数错误', '缺少必要的查询参数，请返回重新查询');
+            }
+        });
+    </script>
+</body>
+</html> 
