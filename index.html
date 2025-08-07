@@ -353,7 +353,7 @@
             const savedSchoolId = localStorage.getItem('savedSchoolId');
             
             if (savedStudentId && savedSchoolId) {
-                window.location.href = `result.html?studentId=${savedStudentId}&schoolId=${savedSchoolId}&autoLogin=true`;
+                window.location.href = `EDQ/result.html?studentId=${savedStudentId}&schoolId=${savedSchoolId}&autoLogin=true`;
             }
         });
 
@@ -421,7 +421,7 @@
                     localStorage.setItem('savedSchoolId', schoolId);
                     
                     const resultData = encodeURIComponent(JSON.stringify(data));
-                    window.location.href = `result.html?studentId=${studentId}&schoolId=${schoolId}&data=${resultData}`;
+                    window.location.href = `EQD/result.html?studentId=${studentId}&schoolId=${schoolId}&data=${resultData}`;
                 } else {
                     showError(`查询失败: ${data.message || '未知错误'}`);
                 }
